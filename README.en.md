@@ -1,31 +1,31 @@
 # kazi (卡字)
 
-A skill for explainer animations, so that the motion lines up with the words in the voice-over.
+The picture moves on the word being spoken.
 
 [中文](README.md) · More films: [Bilibili](https://space.bilibili.com/437321627) · Style gallery: [awesome-code-animation](https://github.com/syydaniel/awesome-code-animation)
 
-An AI writing animation code can't hear the narration. It has to guess when things should move, so the picture often runs half a beat early or late.
+Explainer animations made by an AI often feel slightly off, and it's rarely the drawing. The AI can't hear the narration. It has no idea at which second "grow" is spoken, so it guesses.
 
-With kazi, the voice-over comes first. A forced aligner works out when each character is spoken, the animation is written against that table, and every frame is checked at the end.
+Beat-synced edits cut on the drum. I wanted explainers to cut on the word, so kazi does things in the other order: record the voice first, work out when every character is spoken, then write the animation against that table.
 
-It contains written instructions, tool scripts and a Remotion starter. Install it, ask your assistant for an explainer video, and it follows the steps.
-
-It also covers script, voice, picture, sound, checking and publishing. The assistant checks its work after each stage and goes back if something fails. By default it uses Qwen3-TTS for the voice, ACE-Step for music, Remotion for the picture and FFmpeg for checks. For picking a look, see the [code-animation style gallery](https://github.com/syydaniel/awesome-code-animation).
+It ended up covering the rest of the job too, from the script to the cover image. For picking a look, there's the [style gallery](https://github.com/syydaniel/awesome-code-animation).
 
 > The docs are written in Chinese, because the method is tuned for Chinese narration (one keyword per sentence, character-level timing). The tools and the timing rules work for any language the aligner supports.
 
 ## With and without
 
-The same 39-second narration about the eight planets (nine keywords), built twice by each model in Claude Code (Opus and Sonnet), once without the skill and once with it:
+A 39-second Chinese narration about the eight planets (nine keywords), built twice by each model in Claude Code (Opus and Sonnet), once without the skill and once with it:
 
 | | without kazi | with kazi |
 |---|---|---|
 | Opus | 1 / 9 | 9 / 9 |
 | Sonnet | 0 / 9 | 9 / 9 |
 
-Without the skill, every planet was still the right one, but the timing was off. The biggest motion often came more than a second before the name, so the picture had already settled when the name was spoken. With the skill, the motion lands on the name.
+Without it, the planets were all correct, just early. Jupiter would be sitting in the middle of the screen a second before anyone said its name.
 
-A tiny sample. Method, prompts, the four videos and the caveats are in [bench/](bench/README.md); you can rerun it.
+With an English narration it went differently. Opus still got 9 / 9 with the skill (5 / 9 without), but Sonnet got 1 / 9 with it and 2 / 9 without: it read the instructions, then skipped the alignment and checking steps.
+
+One run per cell in both tests. The videos and the method are in [bench/](bench/README.md).
 
 ## Six steps
 
