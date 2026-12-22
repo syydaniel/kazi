@@ -1,15 +1,16 @@
 # kazi (卡字)
 
-**Make AI-generated explainer animations land on the keywords of the voice-over.**
+A skill for explainer animations, so that the motion lines up with the words in the voice-over.
 
 [中文](README.md) · More films: [Bilibili](https://space.bilibili.com/437321627) · Style gallery: [awesome-code-animation](https://github.com/syydaniel/awesome-code-animation)
 
-Beat-sync edits hit the drum; explainer videos should hit the words. An AI writing animation code cannot hear the narration, so it guesses where the viewer should look, and the picture ends up half a beat early or late.
-kazi flips the order: **sound first, picture second, and the picture always follows the sound.** A forced aligner gives every character its start and end time; every motion looks its frame up in that table; at the end, every frame is measured.
+An AI writing animation code can't hear the narration. It has to guess when things should move, so the picture often runs half a beat early or late.
 
-It is a skill for AI coding assistants: experience docs, tools, and a Remotion starter. Install it, ask for an explainer video, and the assistant follows the method.
+With kazi, the voice-over comes first. A forced aligner works out when each character is spoken, the animation is written against that table, and every frame is checked at the end.
 
-Despite the name, it covers more than timing: script, voice, timing, picture, sound, and checking and publishing. The assistant walks through all six stages, measures its own work after each one, and goes back to fix what fails. It also works with the tools you already have: Qwen3-TTS for the voice, ACE-Step for music, Remotion for the picture, FFmpeg for checks, and the [code-animation style gallery](https://github.com/syydaniel/awesome-code-animation) when picking a look.
+It contains written instructions, tool scripts and a Remotion starter. Install it, ask your assistant for an explainer video, and it follows the steps.
+
+It also covers script, voice, picture, sound, checking and publishing. The assistant checks its work after each stage and goes back if something fails. By default it uses Qwen3-TTS for the voice, ACE-Step for music, Remotion for the picture and FFmpeg for checks. For picking a look, see the [code-animation style gallery](https://github.com/syydaniel/awesome-code-animation).
 
 > The docs are written in Chinese, because the method is tuned for Chinese narration (one keyword per sentence, character-level timing). The tools and the timing rules work for any language the aligner supports.
 
@@ -22,7 +23,7 @@ The same 39-second narration about the eight planets (nine keywords), built twic
 | Opus | 1 / 9 | 9 / 9 |
 | Sonnet | 0 / 9 | 9 / 9 |
 
-Without the skill, every planet was still the right one; the difference is when things move. The biggest motion often came more than a second before the name, so the picture had already settled when the name was spoken. With the skill, the motion lands on the name.
+Without the skill, every planet was still the right one, but the timing was off. The biggest motion often came more than a second before the name, so the picture had already settled when the name was spoken. With the skill, the motion lands on the name.
 
 A tiny sample. Method, prompts, the four videos and the caveats are in [bench/](bench/README.md); you can rerun it.
 
@@ -31,7 +32,7 @@ A tiny sample. Method, prompts, the four videos and the caveats are in [bench/](
 1. **Script**: write for the ear, one keyword per sentence.
 2. **Voice**: clone your voice, generate each line four times, let another model listen back, keep the best take.
 3. **Timing**: forced alignment gives every character a start and end time.
-4. **Picture**: animate the verb, not the noun; motions land 3 frames before the keyword.
+4. **Picture**: animate the verb. Motions land 3 frames before the keyword.
 5. **Sound**: music ducks under the narration; sound effects are read from the animation cues.
 6. **Check and publish**: measure keyword hits, black frames, flashes, loudness; prepare title, cover, description.
 
@@ -67,8 +68,8 @@ Remotion is free for individuals and small teams; companies should check its lic
 ## Known limits
 
 1. Voice and alignment are only tested on Apple Silicon Macs. Windows is untested; `tools/doctor.py` prints workarounds. Picture, check and mix are cross-platform.
-2. Four takes per line is slow: about 15 seconds per line on an Apple Silicon Mac, so a 15-minute film with 150 lines takes 30 to 40 minutes to voice, and several times longer if another model is using the GPU at the same time.
-3. The keyword-hit rate measures timing, not taste. Your eyes still decide whether it looks good.
+2. Making four takes per line is slow: about 15 seconds per line on an Apple Silicon Mac, so a 15-minute film with 150 lines takes 30 to 40 minutes to voice, and several times longer if another model is using the GPU at the same time.
+3. The keyword-hit rate only tells you whether the motion lined up. You still have to judge how it looks.
 
 ## License
 
