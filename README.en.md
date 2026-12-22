@@ -2,7 +2,7 @@
 
 **Make AI-generated explainer animations land on the keywords of the voice-over.**
 
-[中文](README.md) · Demo video: on Bilibili (link after release) · Style gallery: [awesome-code-animation](https://github.com/syydaniel/awesome-code-animation)
+[中文](README.md) · More films: [Bilibili](https://space.bilibili.com/437321627) · Style gallery: [awesome-code-animation](https://github.com/syydaniel/awesome-code-animation)
 
 Beat-sync edits hit the drum; explainer videos should hit the words. An AI writing animation code cannot hear the narration, so it guesses where the viewer should look, and the picture ends up half a beat early or late.
 kazi flips the order: **sound first, picture second, and the picture always follows the sound.** A forced aligner gives every character its start and end time; every motion looks its frame up in that table; at the end, every frame is measured.

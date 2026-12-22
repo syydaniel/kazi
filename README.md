@@ -1,8 +1,12 @@
 # 卡字（kazi）
 
+<!-- series:head 由 syydaniel/skills 生成，请到那边改 -->
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/syydaniel/syydaniel/main/assets/banner/kazi-dark.svg"><img src="https://raw.githubusercontent.com/syydaniel/syydaniel/main/assets/banner/kazi-light.svg" width="100%" alt="卡字：讲解动画的画面，落在念到的那个字上"></picture>
+<!-- /series:head -->
+
 **让 AI 做的讲解动画，画面卡在旁白的关键词上。**
 
-[English](README.en.md) · 演示视频：B 站《卡字》（发布后补链接） · 画风图鉴：[awesome-code-animation](https://github.com/syydaniel/awesome-code-animation)
+[English](README.en.md) · 更多片子：[B 站主页](https://space.bilibili.com/437321627) · 画风图鉴：[awesome-code-animation](https://github.com/syydaniel/awesome-code-animation)
 
 卡点视频卡鼓点，讲解视频卡字。AI 写动画代码的时候听不到声音，只能估计这一秒观众该看哪里，所以画面总比旁白慢半拍或者快半拍。
 卡字把顺序反过来：**先有声音，再有画面，画面始终追随声音**。每个字是第几秒念的，先用对齐模型算出来；动作落在哪一帧，从表里查；做完再逐帧量一遍。
@@ -10,6 +14,26 @@
 这是一个给 AI 编程助手用的 skill（经验文档 + 工具 + 画面模板）。你装上它，跟 AI 说"做一条讲解视频"，剩下的它照着做。
 
 名字叫卡字，管的却不只是对时间：写稿、配音、对时间、画面、声音、检查和发布，六个环节它都会带着 AI 走一遍，每一步做完自己量一遍，不合格就回去改。它也会和你手边的工具配合：配音交给千问 Qwen3-TTS，配乐交给 ACE-Step，画面交给 Remotion，检查交给 FFmpeg，挑画风时去翻[代码画风图鉴](https://github.com/syydaniel/awesome-code-animation)。
+
+<!-- series:card 由 syydaniel/skills 生成，请到那边改 -->
+| 一眼看懂 | |
+| --- | --- |
+| 什么时候用 | 做任何题材的讲解动画，希望画面跟着旁白走 |
+| 什么时候用别的 | 讲的就是一个 skill、MCP 或插件，用[套娃](https://github.com/syydaniel/taowa)；B 站十到二十分钟的长视频，用[剧组](https://github.com/syydaniel/juzu)；要照片一样真的 3D 镜头，用[真实感开关](https://github.com/syydaniel/zhenshi-kaiguan) |
+| 装好以后这样说 | 「用卡字做一条讲解视频，讲……」 |
+| 要准备什么 | Node.js、Python、ffmpeg；配音、对字和配乐的模型都在本机跑 |
+| 什么电脑 | Apple 芯片的 Mac |
+| 哪里要你点头 | 稿子、配音、样片、成片，四处 |
+| 看视频 | [B 站主页](https://space.bilibili.com/437321627) |
+
+装它，或者更新它（已经装过的会更新到最新，你自己的配置不会动）：
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/syydaniel/skills/main/install.sh | bash -s -- kazi
+```
+
+<sub>**Kazi.** Makes explainer animation land on the exact word being spoken. Needs: Node.js, Python, ffmpeg; voice, alignment and music models run locally. Runs on: Apple silicon Mac.</sub>
+<!-- /series:card -->
 
 ## 装和不装，差多少
 
@@ -84,6 +108,16 @@ Remotion 对个人和小团队免费，公司使用要看它的许可条款。�
 3. 卡字率只量画面落没落在关键词上，好不好看它量不出来，还得靠你的眼睛。
 
 你用卡字做了片子，欢迎发给我，做得好的会放进示例里。有不一样的做法，也欢迎提 issue 或 PR。
+
+<!-- series:foot 由 syydaniel/skills 生成，请到那边改 -->
+## 搭着用
+
+- **[开口](https://github.com/syydaniel/kaikou)**：想把配音做得更像真人，先走开口，再把旁白交给卡字。
+- **[真实感开关](https://github.com/syydaniel/zhenshi-kaiguan)**：讲解里要插一个写实镜头，用真实感开关做那一段。
+- **[代码画风图鉴](https://github.com/syydaniel/awesome-code-animation)**：想换个画风，去代码画风图鉴按图挑工具。
+
+<sub>同系列：写稿和声音 [人味](https://github.com/syydaniel/renwei) · [开口](https://github.com/syydaniel/kaikou) · [声音克隆傻瓜包](https://github.com/syydaniel/shaguokelong-qwen-tts)；画面 卡字 · [真实感开关](https://github.com/syydaniel/zhenshi-kaiguan) · [小卡](https://github.com/syydaniel/xiaoka)；音乐和卡点 [曲风环游](https://github.com/syydaniel/qufeng-huanyou) · [地理线作曲](https://github.com/syydaniel/dilixian-zuoqu) · [人脸对齐快剪](https://github.com/syydaniel/face-aligned-montage)；整条流程 [套娃](https://github.com/syydaniel/taowa) · [剧组](https://github.com/syydaniel/juzu) · [对话变技能](https://github.com/syydaniel/duihua-bian-jineng)。拿不准用哪个，看[怎么选](https://github.com/syydaniel/skills#怎么选)。</sub>
+<!-- /series:foot -->
 
 ## 许可证
 
