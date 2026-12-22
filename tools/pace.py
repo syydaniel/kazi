@@ -9,10 +9,12 @@
 2. 句内标点：逗号、顿号、冒号、分号、句号、问号处，量出实际的静音长度，短了就在静音最深处补一段，长了就从静音中间剪掉一段。
 3. 字的时间跟着挪：补了多少、剪了多少，后面每个字的对齐时间就加减多少，不用重新对齐。
 
-用法：python tools/pace.py vo/fast vo/paced [--report vo/paced_report.tsv]
+标点在第几秒，要靠每个字的时间去找，所以先用 timeline.py 对一遍；一句都没对过会报错停下，只缺几句会点名。
+先跑：python tools/timeline.py vo/script.txt vo/main vo/main/_align.json      （之后要变速就接着跑 tempo.py，对齐结果会跟着缩放）
+用法：python tools/pace.py vo/fast vo/paced [--report vo/paced_report.tsv]      （没变速就写 vo/main）
 之后：python tools/timeline.py vo/script.txt vo/paced <timeline.json> --wav <narration.wav> --speech-gap
 """
-import argparse, hashlib, json, re, shutil
+import argparse, hashlib, json, re, shutil, sys
 from pathlib import Path
 import numpy as np, soundfile as sf
 
@@ -24,6 +26,8 @@ a = ap.parse_args()
 SRC, DST = Path(a.src), Path(a.dst)
 for d in ("lines", "align"): (DST/d).mkdir(parents=True, exist_ok=True)
 key = lambda s: hashlib.sha1(s.encode("utf-8")).hexdigest()[:12]
+wkey = lambda p: hashlib.sha1(Path(p).read_bytes()).hexdigest()[:12]  # 录音内容，和 timeline.py 取名的办法一样
+alp_of = lambda meta: SRC/"align"/f"{key(json.loads(meta.read_text('utf-8'))['say'])}_{wkey(meta.with_suffix('.wav'))}.json"
 WORD = re.compile(r"[A-Za-z0-9][A-Za-z0-9\.\-']*|[㐀-鿿]")
 # 句内标点处的静音（秒，按最终语速）：最短，最长
 RULE = {"，": (0.14, 0.32), ",": (0.14, 0.32), "、": (0.06, 0.18), "：": (0.16, 0.36), "；": (0.24, 0.42),
@@ -66,13 +70,17 @@ def fade_join(y, cut_s, cut_e, insert, sr):
     return np.concatenate([left, np.zeros(int(round(insert*sr)), np.float32), right])
 
 
+metas = sorted((SRC/"lines").glob("L*.json"))
+if not metas: sys.exit(f"{SRC}/lines 里没有配音。没有变过速的话，第一个参数写配音目录（比如 vo）")
+miss = [m.stem for m in metas if not alp_of(m).exists()]
+HOW = "先跑 python tools/timeline.py <稿子.txt> <配音目录> <配音目录>/_align.json；变过速的，对完再跑一次 tempo.py"
+if len(miss) == len(metas): sys.exit(f"这些句子还没有逐字时间，找不到标点在哪。{HOW}")
 rows, n = [], 0
-for meta in sorted((SRC/"lines").glob("L*.json")):
+for meta in metas:
     d = json.loads(meta.read_text("utf-8")); k = key(d["say"])
     y, sr = sf.read(meta.with_suffix(".wav"), dtype="float32")
     if y.ndim > 1: y = y[:, 0]
-    alp = SRC/"align"/f"{k}.json"
-    al = json.loads(alp.read_text("utf-8")) if alp.exists() else []
+    al = json.loads(alp_of(meta).read_text("utf-8")) if alp_of(meta).exists() else []
     say = d["say"]
     db = frames_db(y, sr)
     # ---- 句内标点 ----
@@ -142,7 +150,7 @@ for meta in sorted((SRC/"lines").glob("L*.json")):
     sf.write(DST/"lines"/meta.with_suffix(".wav").name, y, sr, subtype="PCM_16")
     (DST/"lines"/meta.name).write_text(json.dumps({**d, "dur": round(len(y)/sr, 3), "head": head, "tail": tail, "paced": len(edits)},
                                                   ensure_ascii=False), "utf-8")
-    if al: (DST/"align"/f"{k}.json").write_text(json.dumps(al2, ensure_ascii=False), "utf-8")
+    if al: (DST/"align"/f"{k}_{wkey(DST/'lines'/meta.with_suffix('.wav').name)}.json").write_text(json.dumps(al2, ensure_ascii=False), "utf-8")
     n += 1
 have = {m.name for m in (SRC/"lines").glob("L*.*")}
 for m in (DST/"lines").glob("L*.*"):
@@ -153,3 +161,4 @@ if a.report:
         for r in rows: fo.write("\t".join(map(str, r)) + "\n")
 fix_short = sum(1 for r in rows if r[3] > r[2]); fix_long = len(rows) - fix_short
 print(f"{n} 句；句内停顿补长 {fix_short} 处，剪短 {fix_long} 处")
+if miss: print(f"提醒：{'、'.join(miss)} 没有逐字时间，句内停顿没有规整。是稿子里已经删掉的旧句子就不用管；不是的话，{HOW}")

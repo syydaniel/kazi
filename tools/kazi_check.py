@@ -15,6 +15,12 @@
   画面一直在动的片子拿不到分：要的是"在这个词上，画面明显多动了一下"。
 随机基线
   把同样的判断放到旁白里的每一个时刻上，有多大比例也会判成"卡上"。卡字率减去基线，报告里叫"高出随机"。
+及格线
+  卡字率不到 90% 就算问题，没卡上的词会列出来。线是照 bench/ 里的结果划的：装上卡字、按流程做完的五遍都是全中
+  （三遍 9/9、两遍 5/5），不装的最好一遍是 5/9；中间有一版 8/9（89%），做的那个 AI 自己看完又回去改了。
+  所以十个词以内要全中，词多的长片子允许漏一成。想改用 --pass-rate。
+退出码
+  有任何一条问题就是 1，没有是 0。只渲了一段、还没配声音时会报"没有音轨"，这一条先不用管。
 """
 import argparse, json, re, subprocess, sys
 from pathlib import Path
@@ -28,6 +34,7 @@ ap.add_argument("--keywords", default="")
 ap.add_argument("--early", type=float, default=0.35, help="关键词前多少秒内开始动算卡上")
 ap.add_argument("--late", type=float, default=0.15, help="关键词后多少秒内开始动算卡上")
 ap.add_argument("--offset", type=float, default=0.0, help="视频第 0 秒对应时间表里的第几秒（只渲染了一段时用）")
+ap.add_argument("--pass-rate", type=float, default=0.9, help="卡字率的及格线，低于它算问题")
 ap.add_argument("--json", default="")
 ap.add_argument("--quiet", action="store_true")
 a = ap.parse_args()
@@ -123,7 +130,9 @@ if kws:
     chance = float(np.mean([judge(t)[0] for t in grid])) if len(grid) else 0.0
     rate = hits / len(rows)
     report.update({"keywords": len(rows), "hits": hits, "kazi_rate": round(rate, 3), "chance": round(chance, 3),
-                   "lift": round(rate - chance, 3), "window": [-a.early, a.late], "detail": rows})
+                   "lift": round(rate - chance, 3), "pass_rate": a.pass_rate, "window": [-a.early, a.late], "detail": rows})
+    if rate < a.pass_rate:
+        problems.append(f"卡字率 {hits}/{len(rows)}，不到 {a.pass_rate:.0%}，没卡上的词：" + "、".join(f"{r['word']}（{r['t']:.2f}s）" for r in rows if not r["hit"]))
 
 # 其他检查
 black = np.where(lum < 8)[0]
@@ -165,3 +174,4 @@ if not a.quiet:
             print(f"  {mark:3s} {r_['t']:7.2f}s {r_['word']:6s} 这一下动了 {r_['near']:.2f}%，前一秒 {r_['before']:.2f}%")
     if "lufs" in report: print(f"响度 {report['lufs']} LUFS，真峰值 {report.get('true_peak')} dBTP")
     print("问题：" + ("；".join(problems) if problems else "没有"))
+sys.exit(1 if problems else 0)

@@ -1,5 +1,6 @@
 // 打点表：每个动作在哪一刻到位。画面（Main.tsx）和音效（scripts/cues.ts）都从这里取，保证声画同一个时间。
 // 规矩：到位时刻用 hit()；元素第一次出现用 appearBy() 之前；动作时长 0.25 到 0.5 秒。
+// 关键词上的动作尽量 0.3 秒（18 帧）以内；更长的用 springTo（最多 0.45 秒）或 E.smooth，别用 E.enter。旧画面跟新动作一起退，不要提前单独退。
 import {appearBy, hit, line} from './lib/time';
 
 const L1 = line('复制');

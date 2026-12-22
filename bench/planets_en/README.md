@@ -28,7 +28,7 @@ What we saw (checked frame by frame):
 - **Both runs without Kazi put every planet in the right place.** Both used speech recognition word timestamps, so whenever a name is spoken, that planet is on screen.
 - **The difference is timing.** In the runs without Kazi, 15 of the 18 biggest moves come more than 0.3 s before the name (median 1.8 s early), mostly as each line starts. When the name arrives, little is moving.
 - **The Saturn line** ("The one with the rings is Saturn."): without Kazi, Opus slides Saturn in at 26.4 to 27.1 s, a second before the name (27.99 s), and only a small label fades in on the word. With Kazi, Saturn swells and its label pops in at 27.6 to 27.9 s.
-- **Sonnet with Kazi** read `SKILL.md` but skipped `timeline.py` and `kazi_check`. Its moves land a little before each name (the biggest change sits about 0.8 s early), and it hit one of nine.
+- **Sonnet with Kazi** read `SKILL.md` but skipped `timeline.py` and `kazi_check`. Its moves land a little before each name (the biggest change sits about 0.8 s early), and it hit one of nine. The other half of the reason was our docs: the move lengths they gave (27 to 42 frames) don't work with a fast-start entrance curve, because most of the motion is over before the word begins. Both were changed in December 2026; the numbers here are from before that.
 - **Opus with Kazi** ran both tools. Its first draft already scored 9 / 9 on its own timeline (`runs/opus_kazi/check_first_draft.json`); along the way it found the three early names above.
 
 ## Limits

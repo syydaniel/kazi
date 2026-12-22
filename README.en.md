@@ -23,7 +23,7 @@ A 39-second Chinese narration about the eight planets (nine keywords), built twi
 
 Without it, the planets were all correct, just early. Jupiter would be sitting in the middle of the screen a second before anyone said its name.
 
-With an English narration it went differently. Opus still got 9 / 9 with the skill (5 / 9 without), but Sonnet got 1 / 9 with it and 2 / 9 without: it read the instructions, then skipped the alignment and checking steps.
+With an English narration it went differently. Opus still got 9 / 9 with the skill (5 / 9 without), but Sonnet got 1 / 9 with it and 2 / 9 without: it read the instructions, then skipped the alignment and checking steps. My docs were partly to blame: the moves they suggested were long and fast at the start, so most of the motion was over before the word began. I fixed the docs in December. These numbers are from before that, and I haven't rerun the test.
 
 One run per cell in both tests. The videos and the method are in [bench/](bench/README.md).
 
@@ -58,7 +58,7 @@ Models are downloaded once, then everything runs locally:
 | Voice cloning | Qwen3-TTS 1.7B Base (MLX) |
 | Listen-back scoring | Whisper large-v3-turbo (MLX) |
 | Forced alignment | Qwen3-ForcedAligner 0.6B |
-| Music | ACE-Step 1.5 |
+| Music | ACE-Step 1.5 (install it yourself; short how-to at the top of docs/05b, in Chinese) |
 | Picture | Remotion 4 (`starter/`), or anything else |
 | Check and mix | ffmpeg, `tools/kazi_check.py`, `tools/mix.py` |
 | 4K and HDR | Remotion at 2× scale; x265, dovi_tool and MP4Box for Dolby Vision 8.4 |

@@ -29,7 +29,7 @@
 
 没装的时候行星也都画对了，就是太早，名字还没念，画面已经过去了。
 
-换成英文旁白又测过一次，Opus 装上还是 9 / 9（不装 5 / 9），Sonnet 就不行了，装上只有 1 / 9，不装反而有 2 / 9。它读了说明，但是把对时间和检查那两步跳过去了。
+换成英文旁白又测过一次，Opus 装上还是 9 / 9（不装 5 / 9），Sonnet 就不行了，装上只有 1 / 9，不装反而有 2 / 9。它读了说明，但是把对时间和检查那两步跳过去了。我的文档也有责任，给的动作偏长，又是先快后慢，词还没念到就快动完了。文档 12 月改过，这几个数是改之前测的，还没重测。
 
 每组都只跑了一遍，样本很小。原片和测法在 [bench/](bench/README.md)。
 
@@ -74,7 +74,7 @@ python tools/doctor.py        # 看缺什么，缺了怎么装
 | 配音（克隆声音） | Qwen3-TTS 1.7B Base（MLX 版） |
 | 回听打分 | Whisper large-v3-turbo（MLX 版） |
 | 逐字对齐 | Qwen3-ForcedAligner 0.6B |
-| 配乐 | ACE-Step 1.5 |
+| 配乐 | ACE-Step 1.5，要自己装，用法见 [docs/05b_配乐.md](docs/05b_配乐.md) 开头 |
 | 画面 | Remotion 4（`starter/` 是模板），也可以换成别的 |
 | 检查和混音 | ffmpeg + `tools/kazi_check.py`、`tools/mix.py` |
 | 4K 和 HDR | Remotion 放大渲染，再用 x265、dovi_tool、MP4Box 做杜比视界 8.4 |
