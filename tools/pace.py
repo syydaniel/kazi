@@ -21,7 +21,8 @@ import numpy as np, soundfile as sf
 ap = argparse.ArgumentParser()
 ap.add_argument("src"); ap.add_argument("dst")
 ap.add_argument("--report", default="")
-ap.add_argument("--head", type=float, default=0.04); ap.add_argument("--tail", type=float, default=0.08)
+ap.add_argument("--head", type=float, default=0.04); ap.add_argument("--tail", type=float, default=0.14)
+ap.add_argument("--min-sil", type=float, default=0.04, help="Skip padding intra-sentence punctuation when measured silence is shorter than this (avoids slicing continuous speech)")
 a = ap.parse_args()
 SRC, DST = Path(a.src), Path(a.dst)
 for d in ("lines", "align"): (DST/d).mkdir(parents=True, exist_ok=True)
@@ -103,7 +104,8 @@ for meta in metas:
         i0, i1 = int(cs/HOP), max(int(cs/HOP)+1, int(np.ceil(ce/HOP)))
         quiet = (i0 + int(np.argmin(db[i0:i1])))*HOP + HOP/2 if i1 <= len(db) else (cs+ce)/2
         if sil < lo - 0.02:
-            edits.append((quiet, quiet, lo - sil, sil, p))
+            if sil >= a.min_sil:
+                edits.append((quiet, quiet, lo - sil, sil, p))
         elif sil > hi + 0.02:
             cut = sil - hi; c0_ = min(max(cs, quiet - cut/2), ce - cut); edits.append((c0_, c0_ + cut, 0.0, sil, p))
     # 从后往前改，前面的位置不受影响
@@ -134,11 +136,33 @@ for meta in metas:
     s_off = (off[-1]+1)*HOP if len(off) else len(y)/sr
     c0 = max(0.0, s_on - a.head); c1 = min(len(y)/sr, s_off + a.tail)
     y = y[int(c0*sr):int(c1*sr)].copy()
-    f = int(0.005*sr); y[:f] *= np.linspace(0, 1, f)
-    f = int(min(0.05, c1 - s_off)*sr)
-    if f > 0: y[-f:] *= np.linspace(1, 0, f)
+    fi = min(int(0.006*sr), len(y)//4)
+    if fi > 0: y[:fi] *= 0.5*(1.0 - np.cos(np.linspace(0, np.pi, fi, dtype=np.float32)))
+    # Smoothly release abrupt TTS cutoffs when speech energy reaches the end of the clip
+    db_end = frames_db(y, sr)
+    last2 = float(db_end[-2:].max()) if len(db_end) >= 2 else -99.0
+    extra_tail = 0.0
+    if last2 > -22.0 and len(y) > int(0.04*sr):
+        ext_n = int(0.065*sr); src_n = min(int(0.035*sr), len(y))
+        seed = y[-src_n:].copy()
+        tile = np.concatenate([seed[::-1], seed, seed[::-1]])[:ext_n]
+        env = np.exp(-np.linspace(0.0, 5.5, ext_n, dtype=np.float32))
+        env *= 0.5*(1.0 + np.cos(np.linspace(0.0, np.pi, ext_n, dtype=np.float32)))
+        tail_sig = tile * env * 0.72
+        xf = min(int(0.012*sr), len(y)//4, ext_n//2)
+        if xf > 0:
+            w = np.linspace(1.0, 0.0, xf, dtype=np.float32)
+            y[-xf:] = y[-xf:]*w + tail_sig[:xf]*(1.0 - w)
+            y = np.concatenate([y, tail_sig[xf:]])
+        else:
+            y = np.concatenate([y, tail_sig])
+        y = np.concatenate([y, np.zeros(int(0.05*sr), dtype=np.float32)])
+        extra_tail = 0.05
+    else:
+        fo = min(int(0.035*sr), len(y)//4)
+        if fo > 0: y[-fo:] *= 0.5*(1.0 + np.cos(np.linspace(0.0, np.pi, fo, dtype=np.float32)))
     al2 = [{**x, "s": round(max(0, x["s"]-c0), 3), "e": round(max(0, x["e"]-c0), 3)} for x in al2]
-    head = round(s_on - c0, 3); tail = round(c1 - s_off, 3)
+    head = round(s_on - c0, 3); tail = round((c1 - s_off) + extra_tail, 3)
     # 对齐器常把第一个字的开始算到 0（句首静音里），用实际开口的位置修正；最后一个字同理
     if al2:
         # 第一个字从真正开口算起（用句内停顿的门槛，换气声不算开口）；对齐器差得不多就不动
