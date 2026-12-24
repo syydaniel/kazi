@@ -129,7 +129,13 @@ def trim(y, sr):
     hop = int(.01*sr)
     db = 20*np.log10(np.array([np.sqrt(np.mean(y[i:i+hop]**2)) for i in range(0, len(y)-hop, hop)])+1e-6)
     idx = np.where(db > max(db.max()-45, -55))[0]
-    return y[max(0, idx[0]*hop-int(.04*sr)):min(len(y), (idx[-1]+1)*hop+int(.08*sr))]
+    return y[max(0, idx[0]*hop-int(.04*sr)):min(len(y), (idx[-1]+1)*hop+int(.14*sr))]
+
+
+def tail_db(y, sr):
+    """Peak dB of the last 20ms relative to the 95th-percentile RMS (detects abrupt TTS cutoffs)."""
+    d = db10(y, sr)
+    return round(float(d[-2:].max()), 1) if len(d) >= 2 else -99.0
 
 
 def pitch_spread(y, sr):
@@ -399,9 +405,11 @@ for it in ([] if a.chunk_words else items):
         cps = (len(it["say"].split()) if EN else len(norm(it["say"])))/max(dur, .1)
         lo, hi = (2.0, 3.9) if EN else (2.5, 8.5)
         # 念对字是第一位的：吻合度差 0.05 就压过起伏的差别（做片时遇到过，0.94 的那遍起伏大，被挑中了，结果"不装"念得像"不中"）
-        # 语速异常的扣分；吻合度差不多时，才看起伏
-        score = s + (-6 if ratio < .9 else 0) + (-4 if cps < lo or cps > hi else 0) + 25*ratio
-        cand = {"y": y, "sr": sr, "take": t, "ratio": round(ratio, 3), "st_std": s,
+        # 语速异常的扣分；句尾硬截断（Qwen3-TTS 偶发末字未衰减完就停）的扣分；吻合度差不多时，再看起伏
+        tdb = tail_db(y, sr)
+        tail_pen = -3.5 if tdb > -16 else (-1.5 if tdb > -22 else 0.0)
+        score = s + (-6 if ratio < .9 else 0) + (-4 if cps < lo or cps > hi else 0) + tail_pen + 25*ratio
+        cand = {"y": y, "sr": sr, "take": t, "ratio": round(ratio, 3), "st_std": s, "tail_db": tdb,
                 "heard": heard, "dur": round(dur, 3), "cps": round(cps, 2)}
         if EN: cand["syl_rate"] = round(syllables(it["say"])/speech_secs(y, sr), 2)
         # 像不像你：相似度差 0.003 约等于 1 分（同一句几遍之间一般差 0.001 到 0.005）
@@ -410,7 +418,7 @@ for it in ([] if a.chunk_words else items):
         # 英文先看念没念对（吻合度 0.95 以上的排前面），再比像不像、语速和起伏
         cand["score"] = (ratio >= .95 if EN else True, round(score, 3))
         if best is None or cand["score"] > best["score"]: best = cand
-    keep = ("take", "ratio", "st_std", "heard", "dur", "cps", "syl_rate", "like")
+    keep = ("take", "ratio", "st_std", "tail_db", "heard", "dur", "cps", "syl_rate", "like")
     info = {k: best[k] for k in keep if k in best}; y = best["y"]
     if EN and a.fit_rate and a.rate:
         y, info["stretch"] = fit(y, best["sr"], it["say"]); y = cap_pauses(y, best["sr"])
